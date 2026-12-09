@@ -8,11 +8,17 @@ struct Directory {
     struct Directory *right;
 };
 
+void clearInputBuffer() {
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF) {}
+}
+
+
 struct Directory* createDirectory(char name[]) {
     struct Directory *newNode = malloc(sizeof(struct Directory));
 
     if (newNode == NULL) {
-        printf("Memory allocation failed!\n");
+        printf("\n  Memory allocation failed!\n");
         exit(1);
     }
 
@@ -22,6 +28,7 @@ struct Directory* createDirectory(char name[]) {
 
     return newNode;
 }
+
 
 struct Directory* search(struct Directory *root, char name[]) {
     if (root == NULL)
@@ -38,12 +45,14 @@ struct Directory* search(struct Directory *root, char name[]) {
     return search(root->right, name);
 }
 
+
 int countNodes(struct Directory *root) {
     if (root == NULL)
         return 0;
 
     return 1 + countNodes(root->left) + countNodes(root->right);
 }
+
 
 void addDirectory(struct Directory *root) {
     char parentName[50], childName[50], position;
@@ -52,7 +61,11 @@ void addDirectory(struct Directory *root) {
     printf("\n  CREATE DIRECTORY\n\n");
 
     printf("  Parent directory: ");
-    scanf("%49s", parentName);
+
+    if (scanf("%49s", parentName) != 1)
+        return;
+
+    clearInputBuffer();
 
     parent = search(root, parentName);
 
@@ -62,7 +75,11 @@ void addDirectory(struct Directory *root) {
     }
 
     printf("  Directory name: ");
-    scanf("%49s", childName);
+
+    if (scanf("%49s", childName) != 1)
+        return;
+
+    clearInputBuffer();
 
     if (search(root, childName) != NULL) {
         printf("\n  [ERROR] Directory already exists.\n");
@@ -70,13 +87,18 @@ void addDirectory(struct Directory *root) {
     }
 
     printf("  Position (L/R): ");
-    scanf(" %c", &position);
+
+    if (scanf(" %c", &position) != 1)
+        return;
+
+    clearInputBuffer();
 
     if (position == 'L' || position == 'l') {
         if (parent->left != NULL) {
             printf("\n  [ERROR] Left child already exists.\n");
             return;
         }
+
         parent->left = createDirectory(childName);
     }
     else if (position == 'R' || position == 'r') {
@@ -84,15 +106,17 @@ void addDirectory(struct Directory *root) {
             printf("\n  [ERROR] Right child already exists.\n");
             return;
         }
+
         parent->right = createDirectory(childName);
     }
     else {
-        printf("\n  [ERROR] Invalid position.\n");
+        printf("\n  [ERROR] Invalid position. Enter L or R.\n");
         return;
     }
 
     printf("\n  [SUCCESS] Directory created successfully.\n");
 }
+
 
 void displayTree(struct Directory *root, int level) {
     if (root == NULL)
@@ -107,6 +131,7 @@ void displayTree(struct Directory *root, int level) {
     displayTree(root->right, level + 1);
 }
 
+
 void preorder(struct Directory *root) {
     if (root == NULL)
         return;
@@ -115,6 +140,7 @@ void preorder(struct Directory *root) {
     preorder(root->left);
     preorder(root->right);
 }
+
 
 void inorder(struct Directory *root) {
     if (root == NULL)
@@ -125,6 +151,7 @@ void inorder(struct Directory *root) {
     inorder(root->right);
 }
 
+
 void postorder(struct Directory *root) {
     if (root == NULL)
         return;
@@ -134,6 +161,7 @@ void postorder(struct Directory *root) {
     printf("%s ", root->name);
 }
 
+
 void freeTree(struct Directory *root) {
     if (root == NULL)
         return;
@@ -142,6 +170,7 @@ void freeTree(struct Directory *root) {
     freeTree(root->right);
     free(root);
 }
+
 
 int main() {
     struct Directory *root = createDirectory("ROOT");
@@ -164,13 +193,22 @@ int main() {
         printf("\n  Select an option: ");
 
         if (scanf("%d", &choice) != 1) {
-            printf("\n  Invalid input!\n");
-            int ch;
-            while ((ch = getchar()) != '\n' && ch != EOF) {}
+            printf("\n  Invalid input! Enter a number between 1 and 5.\n");
+
+            clearInputBuffer();
+
+            if (feof(stdin)) {
+                freeTree(root);
+                return 0;
+            }
+
             continue;
         }
 
+        clearInputBuffer();
+
         switch (choice) {
+
             case 1:
                 addDirectory(root);
                 break;
@@ -183,12 +221,17 @@ int main() {
             case 3:
                 printf("\n  SEARCH DIRECTORY\n\n");
                 printf("  Enter directory name: ");
-                scanf("%49s", name);
+
+                if (scanf("%49s", name) != 1)
+                    break;
+
+                clearInputBuffer();
 
                 if (search(root, name) != NULL)
                     printf("\n  [FOUND] Directory exists.\n");
                 else
                     printf("\n  [NOT FOUND] Directory does not exist.\n");
+
                 break;
 
             case 4:
